@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Guias — Cards Dourados (Colagem por Colunas)</title>
+<style>
+  :root{
+    --bg:#0f1221;
+    --ink:#eef2ff;
+    --muted:#b8c0ff;
+    --gold1:#b28b00;
+    --gold2:#ffd369;
+    --gold3:#fff2b3;
+    --gold-deep:#6b4e00;
+    --pill:#0b162a;
+    --pill-ink:#dbe7ff;
+    --accent:#52e0c4;
+    --danger:#ff7b7b;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:18px;
+    background:radial-gradient(1200px 600px at 10% -10%, #17203a 0%, #0a0e1b 45%, var(--bg) 100%);
+    color:var(--ink); font:500 15px/1.35 ui-sans-serif,system-ui,Segoe UI,Roboto;
+  }
+  header{
+    display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:16px;
+  }
+  h1{font:800 20px/1 Inter,system-ui,sans-serif; margin:0}
+  .tag{padding:6px 10px; border-radius:10px; background:#0e1831; color:#bcd1ff; border:1px solid #1f2b4d}
+  .toolbar{display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 0}
+  button,.btn{
+    cursor:pointer; border:0; padding:9px 14px; border-radius:12px;
+    background:#192446; color:#d8e4ff; font-weight:700;
+    border:1px solid #223061; box-shadow:inset 0 0 0 1px #0c1330, 0 1px 0 #0008;
+    transition:.15s;
+  }
+  button:hover{transform:translateY(-1px); box-shadow:inset 0 0 0 1px #0c1330, 0 6px 18px #0008}
+  .btn-ghost{background:#0e1831; color:#cde; border-color:#1e2c55}
+  .btn-accent{background:linear-gradient(180deg,#1fc7b0,#0aa28f); border-color:#067f71}
+  .btn-danger{background:linear-gradient(180deg,#ff8a8a,#e55959); border-color:#9f2b2b}
+  .btn-gold{background:linear-gradient(180deg,var(--gold2),var(--gold1)); color:#2d1e00; border-color:#7d5f00}
+  /* painel colagem */
+  .panel{
+    background:#0e1730; border:1px solid #1c2850; border-radius:16px; padding:14px;
+    box-shadow:0 10px 40px #0006, inset 0 0 0 1px #0a1333;
+    margin-bottom:18px;
+  }
+  .grid-cols{display:grid; gap:10px; grid-template-columns:repeat(5,minmax(160px,1fr))}
+  .panel label{font-size:12px; color:#b9c6ff}
+  textarea,input[type=text]{width:100%; background:#0a1230; color:#e7edff; border:1px solid #1a2650; border-radius:10px; padding:8px 10px; min-height:100px}
+  .grid-actions{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px}
+  .right{margin-left:auto}
+  /* cards */
+  .cards{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(360px,1fr))}
+  .card{
+    position:relative; border-radius:20px; overflow:hidden;
+    background:
+      radial-gradient(180px 120px at 10% -10%, #ffffff33 0%, #ffffff00 70%),
+      linear-gradient(145deg, var(--gold3), var(--gold2) 35%, var(--gold1) 80%);
+    box-shadow:
+      inset 0 0 0 2px #fff6,
+      inset 0 -110px 220px #0002,
+      0 10px 40px #0009;
+    color:#2a1a00;
+    border:1px solid #d6b54c;
+  }
+  .card-head{
+    display:flex; align-items:center; gap:10px; padding:14px 16px;
+    background:linear-gradient(180deg, #ffe9a9aa, #ffd36977);
+    border-bottom:1px solid #d0b24f;
+  }
+  .med-icon{
+    width:28px; height:28px; display:grid; place-items:center;
+    background:radial-gradient(circle at 30% 30%,#fff, #ffd369);
+    border:1px solid #d6b54c; border-radius:8px; box-shadow:inset 0 0 0 1px #fff6, 0 2px 6px #0004;
+    font-size:16px;
+  }
+  .card-title{font:800 16px/1 Inter}
+  .chip{padding:6px 9px; border-radius:999px; background:#f6e6a877; border:1px solid #cfb44f; font-weight:800}
+  .head-actions{margin-left:auto; display:flex; gap:8px; flex-wrap:wrap}
+  .pill-row{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:10px 16px 0}
+  .pill{
+    display:inline-grid; grid-auto-flow:column; align-items:center; gap:8px;
+    padding:8px 12px; border-radius:999px;
+    background:linear-gradient(180deg,#0f1f3f,#0b162a);
+    border:1px solid #243153; color:var(--pill-ink);
+    box-shadow:inset 0 0 0 1px #0c1430, 0 4px 14px #0007;
+    cursor:pointer; user-select:none;
+  }
+  .pill .code{font-weight:900; letter-spacing:.2px}
+  .pill .copy{font:700 11px/1 Inter; padding:4px 7px; border-radius:8px; background:#141f3e; border:1px solid #26345f}
+  .pill input[type=checkbox]{width:16px; height:16px; accent-color:#18c9ae; cursor:pointer}
+  .details{
+    margin:12px 16px 16px;
+    background:#fffaf0d8; border:1px solid #d8bf6a; color:#2c1f00;
+    border-radius:14px; padding:12px; display:none;
+  }
+  .details.show{display:block}
+  .details .k{color:#6b5200; font-weight:800}
+  .cluster-actions{display:flex; gap:8px; align-items:center; margin:8px 16px 2px}
+  .muted{color:#5b6a99}
+  .divider{height:1px; background:#d7bd6a; opacity:.5; margin:8px 0}
+  .searchbar{display:flex; gap:8px; flex-wrap:wrap}
+  .searchbar input{min-height:auto; height:38px}
+  .toggle{display:flex; gap:8px; align-items:center}
+  .footer{margin-top:18px; display:flex; gap:8px; justify-content:flex-end}
+  @media (max-width:1000px){ .grid-cols{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Guias — Cards Dourados</h1>
+    <span class="tag">Tema: Medicina 🩺</span>
+    <div class="toolbar">
+      <label class="toggle">
+        <input id="onlyUnpaid" type="checkbox" />
+        mostrar só não pagos
+      </label>
+      <button id="btnPrint" class="btn btn-ghost">Exportar PDF</button>
+      <button id="btnExportJSON" class="btn btn-ghost">Exportar JSON</button>
+    </div>
+  </header>
+
+  <!-- Painel de colagem por colunas -->
+  <section class="panel" id="pastePanel">
+    <div class="searchbar">
+      <strong>Colagem por Colunas (uma entrada por linha). O sistema alinha por índice.</strong>
+    </div>
+    <div class="grid-cols" style="margin-top:10px">
+      <div>
+        <label>Coluna 1 — <b>Código (pílula)</b></label>
+        <textarea id="colCodigos" placeholder="Ex.:&#10;2376465537&#10;2376465525&#10;..."></textarea>
+      </div>
+      <div>
+        <label>Coluna 2 — <b>Nome (coluna J)</b></label>
+        <textarea id="colNomes" placeholder="Ex.:&#10;ZULEIKA BARBOSA...&#10;SHEILA BASTOS..."></textarea>
+      </div>
+      <div>
+        <label>Coluna 3 — <b>Exame (W ou equivalente)</b></label>
+        <textarea id="colExames" placeholder="Ex.:&#10;AVALIAÇÃO GINECOLÓGICA&#10;PAPANICOLAU"></textarea>
+      </div>
+      <div>
+        <label>Coluna 4 — <b>Nº Remessa</b></label>
+        <textarea id="colRemessa" placeholder="Ex.:&#10;3752442&#10;3752442&#10;..."></textarea>
+      </div>
+      <div>
+        <label>Coluna 5 — <b>Valor total da Remessa</b></label>
+        <textarea id="colValorRemessa" placeholder="Ex.:&#10;R$ 4.061,63&#10;&#10;(deixe repetido ou vazio; o sistema usa o 1º não-vazio por remessa)"></textarea>
+      </div>
+    </div>
+    <div class="grid-actions">
+      <button id="btnProcess" class="btn btn-accent">Processar colunas → montar cards</button>
+      <button id="btnClear" class="btn btn-danger">Limpar dados</button>
+      <span class="muted" id="statusInfo"></span>
+      <div class="right"></div>
+    </div>
+  </section>
+
+  <!-- Área dos cards -->
+  <section class="cards" id="cards"></section>
+
+<script>
+/* ========= Estado ========= */
+const LS_KEY = "guias_cards_dourados_v2";
+let state = {
+  rows: [],          // [{codigo,nome,exame,remessa,valorRemessa}]
+  paid: {},          // {codigo: true}
+};
+
+/* ========= Util ========= */
+const $ = (sel,root=document)=>root.querySelector(sel);
+const $$ = (sel,root=document)=>Array.from(root.querySelectorAll(sel));
+
+const brl = {
+  cleanMoney(txt){
+    if(!txt) return null;
+    const s = String(txt).replace(/[^\d,.-]/g,'').replace(/\.(?=\d{3}(?:\D|$))/g,'').replace(',','.');
+    const n = Number(s); return Number.isFinite(n)? n : null;
+  },
+};
+
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+function load(){
+  const raw = localStorage.getItem(LS_KEY);
+  if(!raw) return;
+  try{ const parsed = JSON.parse(raw); state = Object.assign(state, parsed); }catch{}
+}
+
+/* ========= Render ========= */
+function render(){
+  const onlyUnpaid = $('#onlyUnpaid').checked;
+  const wrap = $('#cards'); wrap.innerHTML = '';
+
+  // agrupar por remessa
+  const groups = new Map();
+  for(const r of state.rows){
+    const arr = groups.get(r.remessa) || [];
+    arr.push(r); groups.set(r.remessa, arr);
+  }
+
+  for(const [remessa, list] of groups){
+    // valor total da remessa (usa 1º valorRemessa não-vazio daquela remessa)
+    let valorTopo = '';
+    for(const r of list){ if(r.valorRemessa?.trim()){ valorTopo = r.valorRemessa.trim(); break; } }
+
+    // filtro só não pagos
+    const visibleList = onlyUnpaid ? list.filter(r => !state.paid[r.codigo]) : list;
+
+    const card = document.createElement('article');
+    card.className = 'card';
+    card.dataset.remessa = remessa;
+
+    card.innerHTML = `
+      <div class="card-head">
+        <div class="med-icon">⚕️</div>
+        <div class="card-title">Remessa: <b>${remessa || '(sem)'}</b></div>
+        <span class="chip" title="pagos / total">
+          <span class="paidCount">0</span>/<span class="totalCount">0</span> pagos
+        </span>
+        <span class="chip"> ${valorTopo ? valorTopo : '—'} </span>
+        <div class="head-actions">
+          <button class="btn btn-ghost small markAll">Marcar todos</button>
+          <button class="btn btn-ghost small unmarkAll">Desmarcar</button>
+        </div>
+      </div>
+      <div class="cluster-actions">
+        <label class="toggle">
+          <input type="checkbox" class="toggleCardOnlyUnpaid">
+          mostrar só não pagos nesta remessa
+        </label>
+        <span class="muted">|</span>
+        <button class="btn btn-gold exportRemessa">Exportar JSON da remessa</button>
+      </div>
+      <div class="pill-row"></div>
+      <div class="divider"></div>
+      <div class="details" aria-live="polite"></div>
+    `;
+
+    const pillRow = $('.pill-row', card);
+    const details = $('.details', card);
+
+    // preencher pílulas
+    for(const r of list){
+      if(onlyUnpaid && state.paid[r.codigo]) continue;
+      const pill = document.createElement('button');
+      pill.className = 'pill';
+      pill.type = 'button';
+      pill.dataset.codigo = r.codigo;
+      pill.dataset.nome = r.nome || '';
+      pill.dataset.exame = r.exame || '';
+      pill.innerHTML = `
+        <input type="checkbox" class="chk" ${state.paid[r.codigo] ? 'checked':''} title="Pago">
+        <span class="code">${r.codigo}</span>
+        <span class="copy">copiar</span>
+      `;
+      pillRow.appendChild(pill);
+    }
+
+    // contadores
+    $('.totalCount', card).textContent = list.length;
+    $('.paidCount', card).textContent = list.filter(r => state.paid[r.codigo]).length;
+
+    wrap.appendChild(card);
+  }
+
+  // Mensagem quando vazio
+  if(!wrap.children.length){
+    wrap.innerHTML = `<div class="panel">Sem cards. Cole as colunas acima e clique <b>Processar</b>.</div>`;
+  }
+}
+
+/* ========= Eventos (delegação, ids únicos) ========= */
+document.addEventListener('click', async (ev)=>{
+  const pill = ev.target.closest('.pill');
+  if(pill){
+    const code = pill.dataset.codigo;
+    const card = pill.closest('.card');
+    const details = $('.details', card);
+
+    if(ev.target.classList.contains('copy') || ev.target === pill){
+      // copiar código
+      try{ await navigator.clipboard.writeText(code); pill.querySelector('.copy').textContent = 'copiado!'; setTimeout(()=>pill.querySelector('.copy').textContent='copiar', 900);}catch{}
+
+      // mostrar/alternar detalhes da MESMA pílula
+      const nome  = pill.dataset.nome || '—';
+      const exame = pill.dataset.exame || '—';
+      // se já está mostrando este código, alterna fechar
+      if(details.dataset.openFor === code && details.classList.contains('show')){
+        details.classList.remove('show'); details.dataset.openFor = '';
+      }else{
+        details.innerHTML = `
+          <div><span class="k">Nome (coluna J):</span> ${nome}</div>
+          <div style="margin-top:6px"><span class="k">Exame:</span> ${exame}</div>
+        `;
+        details.dataset.openFor = code;
+        details.classList.add('show');
+      }
+    }
+    return;
+  }
+
+  // Checkbox de pago na pílula
+  const chk = ev.target.closest('.pill .chk');
+  if(chk){
+    const pillBtn = chk.closest('.pill');
+    const code = pillBtn.dataset.codigo;
+    state.paid[code] = chk.checked;
+    // atualizar contador do card
+    const card = chk.closest('.card');
+    const total = Number($('.totalCount', card).textContent)||0;
+    const paidNow = $$('.pill .chk', card).filter(c => c.checked).length;
+    $('.paidCount', card).textContent = paidNow;
+    save();
+    // filtro local por card (toggleCardOnlyUnpaid)
+    const localOnly = $('.toggleCardOnlyUnpaid', card).checked;
+    if(localOnly && chk.checked){
+      // esconde a pílula paga
+      pillBtn.remove();
+      // fecha detalhes se estava aberta para esse código
+      const d = $('.details', card);
+      if(d.dataset.openFor === code){ d.classList.remove('show'); d.dataset.openFor=''; }
+    }
+    return;
+  }
+
+  // Botões do card
+  if(ev.target.classList.contains('markAll') || ev.target.classList.contains('unmarkAll')){
+    const card = ev.target.closest('.card');
+    const pills = $$('.pill', card);
+    const check = ev.target.classList.contains('markAll');
+    for(const p of pills){
+      const code = p.dataset.codigo;
+      const cb = $('.chk', p);
+      cb.checked = check;
+      state.paid[code] = check;
+    }
+    $('.paidCount', card).textContent = check ? pills.length : 0;
+    save();
+    // respeitar filtros
+    if($('.toggleCardOnlyUnpaid', card).checked && check){
+      pillContainerCleanup(card);
+    }
+    if($('#onlyUnpaid').checked && check){ render(); }
+    return;
+  }
+
+  // Filtro global só não pagos
+  if(ev.target.id === 'onlyUnpaid'){
+    render();
+    return;
+  }
+
+  // Filtro local do card
+  if(ev.target.classList.contains('toggleCardOnlyUnpaid')){
+    const card = ev.target.closest('.card');
+    pillContainerCleanup(card);
+    return;
+  }
+
+  // Exportar JSON da remessa
+  if(ev.target.classList.contains('exportRemessa')){
+    const card = ev.target.closest('.card');
+    const rem = card.dataset.remessa;
+    const rows = state.rows.filter(r => String(r.remessa)===String(rem));
+    const blob = new Blob([JSON.stringify({remessa:rem, itens:rows}, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `remessa_${rem}.json`;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 500);
+    return;
+  }
+
+  // Exportar PDF
+  if(ev.target.id === 'btnPrint'){ window.print(); return; }
+
+  // Exportar JSON geral
+  if(ev.target.id === 'btnExportJSON'){
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `guias_cards.json`;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 500);
+    return;
+  }
+
+  // Processar colunas
+  if(ev.target.id === 'btnProcess'){
+    const cods = $('#colCodigos').value.split(/\r?\n/).map(s=>s.trim()).filter(s=>s);
+    const nomes = $('#colNomes').value.split(/\r?\n/).map(s=>s.trim());
+    const exames= $('#colExames').value.split(/\r?\n/).map(s=>s.trim());
+    const remes = $('#colRemessa').value.split(/\r?\n/).map(s=>s.trim());
+    const vTopo = $('#colValorRemessa').value.split(/\r?\n/).map(s=>s.trim());
+
+    const N = Math.max(cods.length, nomes.length, exames.length, remes.length, vTopo.length);
+    const rows = [];
+    for(let i=0;i<N;i++){
+      const codigo = cods[i] || '';
+      if(!codigo) continue; // precisa ter código
+      rows.push({
+        codigo,
+        nome: nomes[i] || '',
+        exame: exames[i] || '',
+        remessa: remes[i] || '',
+        valorRemessa: vTopo[i] || ''
+      });
+    }
+    state.rows = rows;
+    save();
+    $('#statusInfo').textContent = `Processado: ${rows.length} linhas.`;
+    render();
+    return;
+  }
+
+  // Limpar
+  if(ev.target.id === 'btnClear'){
+    if(confirm('Limpar todos os dados e marcações?')){
+      state = { rows:[], paid:{} }; save(); render();
+      $('#colCodigos').value = $('#colNomes').value = $('#colExames').value = $('#colRemessa').value = $('#colValorRemessa').value = '';
+      $('#statusInfo').textContent = 'Limpado.';
+    }
+    return;
+  }
+});
+
+function pillContainerCleanup(card){
+  const onlyCardUnpaid = $('.toggleCardOnlyUnpaid', card).checked;
+  const pills = $$('.pill', card);
+  for(const p of pills){
+    const code = p.dataset.codigo;
+    if(onlyCardUnpaid && state.paid[code]) p.style.display='none';
+    else p.style.display='';
+  }
+  // se a pílula aberta ficou oculta, fecha detalhes
+  const d = $('.details', card);
+  if(d.dataset.openFor){
+    const visible = $(`.pill[data-codigo="${CSS.escape(d.dataset.openFor)}"]`, card);
+    if(!visible || visible.style.display==='none'){ d.classList.remove('show'); d.dataset.openFor=''; }
+  }
+}
+
+/* ========= Boot ========= */
+load();
+render();
+
+</script>
+</body>
+</html>
